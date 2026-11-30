@@ -38,6 +38,9 @@ theme:
   icon:
     logo: material/check-all
   favicon: _assets/_images/done_all.svg
+  font:
+    text: Atkinson Hyperlegible Next
+    code: Atkinson Hyperlegible Mono
   custom_dir: "overrides"
   features:
     - content.action.edit # explicitly adds edit button (Material4MkDocs9.0)
