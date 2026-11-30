@@ -38,6 +38,9 @@ theme:
   icon:
     logo: material/check-all
   favicon: _assets/_images/done_all.svg
+  # Atkinson Hyperlegible Next and Mono are self-hosted by the fonts.css in
+  # extra_css; false stops the theme loading them from Google Fonts.
+  font: false
   custom_dir: "overrides"
   features:
     - content.action.edit # explicitly adds edit button (Material4MkDocs9.0)
@@ -58,6 +61,7 @@ watch:
   - overrides
 
 extra_css:
+  - stylesheets/fonts.css
   - _assets/_stylesheets/extra.css
 
 # markdown additional features
