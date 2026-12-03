@@ -3,6 +3,10 @@ title: Changelog
 authors: Dr Marcus Baw
 ---
 
+## 3.0.1
+
+- Fixes `standardise_format()` and `is_valid()` accepting NHS numbers written with non-ASCII decimal digits (for example full-width or Arabic-Indic digits) and returning those digits as the "standard" form. Only ASCII `0`-`9` are accepted now; such input returns `""` / `False`. Resolves #123.
+
 ## 3.0.0
 
 - **Breaking change:** Scotland's CHI numbers can now use either a modulus 11 or a modulus 10 check digit. `is_valid()` therefore accepts some CHI numbers that version 2.x rejected. Pass `check_mod10=False` to retain the previous modulus-11-only validation rule.

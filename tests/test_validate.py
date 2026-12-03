@@ -278,3 +278,18 @@ def test_check_mod10_false_restores_v2_behaviour():
 def test_check_mod10_false_still_accepts_mod11_chi():
     # "0101011237" passes both checks, so it stays valid with the flag off.
     assert is_valid("0101011237", check_mod10=False) is True
+
+
+@pytest.mark.parametrize(
+    "nhs_number",
+    [
+        # "9876543210" (valid) in full-width digits
+        "９８７６５４３２１０",
+        # "9876543210" (valid) in Arabic-Indic digits
+        "٩٨٧٦٥٤٣٢١٠",
+    ],
+)
+def test_is_valid_rejects_non_ascii_digits(nhs_number):
+    # The ASCII forms are valid; the same digits in another script are not
+    # an NHS number (issue #123).
+    assert is_valid(nhs_number) is False
