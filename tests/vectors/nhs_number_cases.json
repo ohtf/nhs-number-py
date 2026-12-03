@@ -34,6 +34,16 @@
       "input": "987 654-3210",
       "output": "",
       "note": "mixed separators are not a supported format"
+    },
+    {
+      "input": "９８７６５４３２１０",
+      "output": "",
+      "note": "full-width digits are not ASCII digits"
+    },
+    {
+      "input": "٩٨٧٦٥٤٣٢١٠",
+      "output": "",
+      "note": "Arabic-Indic digits are not ASCII digits"
     }
   ],
   "standardise_from_int": [
@@ -49,6 +59,11 @@
   ],
   "is_valid": [
     { "input": "9876543210", "valid": true },
+    {
+      "input": "９８７６５４３２１０",
+      "valid": false,
+      "note": "the valid number above in full-width digits is not an NHS number"
+    },
     {
       "input": 9876543210,
       "valid": true,

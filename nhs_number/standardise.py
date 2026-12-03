@@ -19,7 +19,12 @@ import warnings
 # local imports
 
 
-GOOD_FORMAT = r"^(\d{10}|\d{3} \d{3} \d{4}|\d{3}-\d{3}-\d{4})$"
+# [0-9] rather than \d: in Python 3, \d also matches non-ASCII decimal digits
+# (for example full-width or Arabic-Indic), which must not pass as an NHS
+# number or be returned as its standard form. See issue #123.
+GOOD_FORMAT = (
+    r"^([0-9]{10}|[0-9]{3} [0-9]{3} [0-9]{4}|[0-9]{3}-[0-9]{3}-[0-9]{4})$"
+)
 
 
 def standardise_format(nhs_number) -> str:
