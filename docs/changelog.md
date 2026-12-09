@@ -5,7 +5,7 @@ authors: Dr Marcus Baw
 
 ## 3.0.1
 
-- Fixes `standardise_format()` and `is_valid()` accepting NHS numbers written with non-ASCII decimal digits (for example full-width or Arabic-Indic digits) and returning those digits as the "standard" form. Only ASCII `0`-`9` are accepted now; such input returns `""` / `False`. Resolves #123.
+- Previously, `is_valid()` accepted `"٩434765919"` and `"９４３４７６５９１９"`, and `standardise_format()` returned those strings unchanged rather than returning the ASCII form `"9434765919"`. Both functions now require ASCII digits `0`-`9`: `is_valid()` returns `False` and `standardise_format()` returns `""` for those inputs. See [#123](https://github.com/ohtf/nhs-number-py/issues/123).
 
 ## 3.0.0
 
