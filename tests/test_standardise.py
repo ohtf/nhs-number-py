@@ -190,3 +190,24 @@ def test_format_internal_tab_and_newline_whitespace():
     """
     assert standardise_format("\t1234567890\n") == "1234567890"
     assert standardise_format("\n\n1234567890\t\t") == "1234567890"
+
+
+@pytest.mark.parametrize(
+    "num_string",
+    [
+        # full-width digits (U+FF10..U+FF19) for "9876543210"
+        "９８７６５４３２１０",
+        "９８７ ６５４ ３２１０",
+        # Arabic-Indic digits (U+0660..U+0669) for "9876543210"
+        "٩٨٧٦٥٤٣٢١٠",
+        "٩٨٧-٦٥٤-٣٢١٠",
+        # one non-ASCII digit among ASCII ones
+        "٩876543210",
+        "987654321０",
+    ],
+)
+def test_format_rejects_non_ascii_digits(num_string):
+    """Only ASCII 0-9 are NHS number digits. A non-ASCII decimal digit must
+    not pass, and must never be returned as the standard form (issue #123).
+    """
+    assert standardise_format(num_string) == ""

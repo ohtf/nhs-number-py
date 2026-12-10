@@ -3,6 +3,10 @@ title: Changelog
 authors: Dr Marcus Baw
 ---
 
+## 3.0.1
+
+- Previously, `is_valid()` accepted `"٩434765919"` and `"９４３４７６５９１９"`, and `standardise_format()` returned those strings unchanged rather than returning the ASCII form `"9434765919"`. Both functions now require ASCII digits `0`-`9`: `is_valid()` returns `False` and `standardise_format()` returns `""` for those inputs. See [#123](https://github.com/ohtf/nhs-number-py/issues/123).
+
 ## 3.0.0
 
 - **Breaking change:** Scotland's CHI numbers can now use either a modulus 11 or a modulus 10 check digit. `is_valid()` therefore accepts some CHI numbers that version 2.x rejected. Pass `check_mod10=False` to retain the previous modulus-11-only validation rule.

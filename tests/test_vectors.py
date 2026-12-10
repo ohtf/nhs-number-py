@@ -43,7 +43,7 @@ from nhs_number.constants import (
 _VECTORS = json.loads(
     (
         pathlib.Path(__file__).parent / "vectors" / "nhs_number_cases.json"
-    ).read_text()
+    ).read_text(encoding="utf-8")
 )
 
 REGION_MAP = {

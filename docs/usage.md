@@ -12,6 +12,8 @@ docs/_assets/_snippets/live-usage-warning.md
 Returns `True` if the NHS Number is valid.
 Returns `False` if the NHS Number is not valid.
 
+String inputs must use ASCII digits `0`-`9`. See [`standardise_format()`](#standardise_format) for examples of digit lookalikes that are rejected.
+
 **Arguments**:
 
 - `nhs_number` (*required, `str`*): The NHS Number to validate. Valid formats are:
@@ -47,27 +49,33 @@ nhs_number.is_valid('0113011113')
 # False - there is no 13th month
 ```
 
-## `normalise_number()`
+## `standardise_format()`
 
-Returns normalised 10-digit NHS Number without spaces, as a string.
+Returns ten ASCII digits without separators, or `""` if the input format is invalid. It does not check the checksum.
 
 **Arguments**:
 
 - `nhs_number` (*required, `str | int`*): The NHS Number `int` or `str` to normalise.
 
 ```python
-
 import nhs_number
 
-nhs_number.normalise_number('123 456 7891')
-# '1234567891'
-
-nhs_number.normalise_number('1234567891')
-# '1234567891'
-
-nhs_number.normalise_number('123-456-7890')
-# '1234567890'
+nhs_number.standardise_format("943 476 5919")  # "9434765919"
+nhs_number.standardise_format("943-476-5919")  # "9434765919"
 ```
+
+The first string below starts with an Arabic-Indic nine. The second uses full-width digits throughout. Neither is converted to ASCII.
+
+```python
+nhs_number.standardise_format("٩434765919")  # ""
+nhs_number.standardise_format("９４３４７６５９１９")  # ""
+nhs_number.is_valid("٩434765919")  # False
+nhs_number.is_valid("９４３４７６５９１９")  # False
+```
+
+### `normalise_number()`
+
+Deprecated alias for `standardise_format()`.
 
 ## `generate()`
 
@@ -177,4 +185,3 @@ Each Region has some aliases for ease of use:
 nhs_number.ENGLAND_WALES_IOM == nhs_number.REGION_ENGLAND
 # True
 ```
-
