@@ -13,11 +13,12 @@ To make that easier we publish a **language-agnostic test vector file** that cap
 
 [`tests/vectors/nhs_number_cases.json`](https://github.com/ohtf/nhs-number-py/blob/main/tests/vectors/nhs_number_cases.json)
 
-It is plain JSON, with one section per behaviour, each a list of inputs and their expected results:
+It is UTF-8 JSON, with one section per behaviour, each a list of inputs and their expected results:
 
 | section | pins |
 | --- | --- |
 | `calculate_checksum` | the Modulus 11 check digit for an identifier, including the `null` cases and the special checksum-of-10 case |
+| `calculate_checksum_mod10` | the alternative Modulus 10 check digit for a CHI identifier |
 | `standardise` | cleaning up string input - spaces, hyphens, surrounding whitespace, and what counts as unparseable |
 | `standardise_from_int` | integer input, including zero-padding and out-of-range integers |
 | `is_valid` | overall validity, including formatted input, CHI date-of-birth rejection, and the optional modulus-10 compatibility switch |
@@ -29,7 +30,13 @@ Each case may carry a `note` explaining *why* it is what it is, which is often t
 
 `is_valid` and `is_valid_for_region` cases may set `check_mod10`; when omitted, it is `true`. `region_of` may use `null` where a well-formed number falls outside every known range.
 
-If your implementation passes these vectors, it agrees with this library. That is the whole point: a shared, checkable definition of correct, rather than each implementation drifting on its own.
+If your implementation passes these vectors, it agrees with the reference on the cases tested.
+
+### ASCII digits in full-number inputs
+
+Use ASCII `0`-`9` in all ten digit positions. Reject other decimal digits, even when they look like ASCII, rather than converting them. See the [usage examples](usage.md#standardise_format).
+
+Python 3.0.0 could accept these lookalikes and return them unchanged. [Python #124](https://github.com/ohtf/nhs-number-py/pull/124) added three conformance cases and brought Python's full-number parsing into line with JavaScript/TypeScript, Java and the Rust parser, which already rejected them. This does not change Python's standalone checksum helpers, which can still accept non-ASCII decimal digits.
 
 ### Using them
 
@@ -63,10 +70,12 @@ This project is **MIT licensed**, and that covers the test vectors as much as th
 
 | Language | Library | Notes |
 | --- | --- | --- |
+| JavaScript / TypeScript | [ohtf/nhs-number-js](https://github.com/ohtf/nhs-number-js) | OHTF library; tests against a vendored copy of the shared fixture. |
+| Java | [ohtf/nhs-number-java](https://github.com/ohtf/nhs-number-java) | OHTF prototype requiring Java 17 or later; tests against a vendored copy of the shared fixture. |
 | Clojure / ClojureScript | [wardle/nhs-number](https://github.com/wardle/nhs-number) by Mark Wardle | Validation, formatting and generation of UK NHS Numbers. Eclipse Public License 2.0. |
-| Rust | [joelparkerhenderson/nhs-number-using-rust](https://github.com/joelparkerhenderson/nhs-number-using-rust) by Joel Parker Henderson | Also published as [nhs-number on crates.io](https://crates.io/crates/nhs-number). |
+| Rust | [joelparkerhenderson/nhs-number-using-rust](https://github.com/joelparkerhenderson/nhs-number-using-rust) by Joel Parker Henderson | Published as [nhs-number on crates.io](https://crates.io/crates/nhs-number). A [proposed opt-in OHTF API](https://github.com/joelparkerhenderson/nhs-number-using-rust/pull/2) is checked separately against the full shared fixture. |
 
-These are independent projects, not maintained by us - but they solve the same problem, and if one of them fits your stack better than porting the algorithm yourself, use it.
+The Clojure and Rust projects are independently maintained.
 
 Maintaining another one? [Tell us](https://github.com/ohtf/nhs-number-py/issues) and we will list it here.
 
