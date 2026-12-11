@@ -1,13 +1,11 @@
 ---
-title: Implementing an NHS Numbers package in other languages
+title: Porting and test vectors
 authors: Dr Marcus Baw
 ---
 
-# Implementing an NHS Numbers package in other languages
+# Porting and test vectors
 
-**Please do.** NHS number handling should not be reimplemented badly, in a hurry, inside every project that needs it - and it certainly should not be reimplemented from a half-remembered description of the check-digit algorithm. If you are writing an NHS number library for Rust, Go, C#, TypeScript, Java, R, or anything else, you are welcome to build on this work.
-
-To make that easier we publish a **language-agnostic test vector file** that captures how this library behaves.
+Use the shared test vectors to check a new library against the Python reference. If you just need to use an existing library, start with the [JavaScript / TypeScript](javascript.md) or [Java](java.md) guide.
 
 ## The test vectors
 
@@ -40,9 +38,37 @@ Python 3.0.0 could accept these lookalikes and return them unchanged. [Python #1
 
 ### Using them
 
-Read the JSON in whatever your language's test framework prefers, and drive a table test from it. There is a worked example in [`tests/test_vectors.py`](https://github.com/ohtf/nhs-number-py/blob/main/tests/test_vectors.py) - it is the same file being used to check the Python implementation, so the vectors cannot quietly rot.
+Start from the [identifier rules](nhs-numbers.md), not from the examples alone. Keep parsing and validation deterministic and independent of live registries. Use the fixture to check the resulting behaviour.
 
-The `region` and `range` values are names (`"SCOTLAND"`, `"UNALLOCATED_1"`), so map them onto whatever you call those concepts.
+1. **Pin a reviewed Python commit.** Copy the complete JSON file into your test resources and record the upstream commit and SHA-256 digest. For example, the [73-case fixture at `97d6500`](https://github.com/ohtf/nhs-number-py/blob/97d650089c3ba8de09c0f89a9869dc2799e748e0/tests/vectors/nhs_number_cases.json) has SHA-256 `b84900b004699d10b23afbd009fd6b88555081a132e608020b452a9b426bcf64`. Keep the file byte-for-byte unchanged and read it as UTF-8. Tests should use the local copy, not fetch a moving branch.
+2. **Call your public API for each case.** Preserve JSON strings as strings, including leading zeroes, non-ASCII digits and whitespace. Keep JSON integer inputs as exact integers in the sections that use them. Map `region` and `range` names, such as `SCOTLAND` and `UNALLOCATED_1`, to your own types. Adapt return types only: for example, compare Java's empty `Optional<String>` as `""` in `standardise`, and its empty `OptionalInt` as `null` in the checksum sections. Do not trim, convert or repair inputs in the test harness.
+3. **Run every section in CI.** Ignore the top-level metadata keys starting with `_`. Check that the harness recognises every other section so a new section cannot be skipped silently. If the library deliberately supports only a subset, record which sections or cases it does not cover and why. Do not report full conformance.
+4. **Review updates as behaviour changes.** Diff the old and new inputs and expected results before updating the pin, then rerun the suite. If you think an expectation is wrong, raise it in the reference repository. Do not edit expected values to make a test pass.
+
+The [Python](https://github.com/ohtf/nhs-number-py/blob/main/tests/test_vectors.py), [JavaScript](https://github.com/ohtf/nhs-number-js/blob/main/tests/conformance/vectors.test.mjs) and [Java](https://github.com/ohtf/nhs-number-java/blob/main/src/test/java/org/openhealthtechnology/nhsnumber/ConformanceTest.java) harnesses show how to cover every section. This smaller example checks just one section with Node's built-in test runner. Use the [npm install command](javascript.md#install-and-run) to try it. Save it as `vectors.test.mjs` next to your fixture, then run `node --test vectors.test.mjs`. For a new port, substitute your own public API for the import.
+
+```js
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { standardiseFormat } from '@ohtf/nhs-number-js';
+
+const fixture = new URL('./nhs_number_cases.json', import.meta.url);
+const vectors = JSON.parse(readFileSync(fixture, 'utf8'));
+assert.ok(Array.isArray(vectors.standardise) && vectors.standardise.length > 0);
+
+for (const [index, { input, output }] of vectors.standardise.entries()) {
+  test(`standardise case ${index + 1}`, () => {
+    assert.equal(standardiseFormat(input), output);
+  });
+}
+```
+
+## What passing the vectors means for safety
+
+- **Format, checksum and range checks are not identity checks.** A number that passes could be unissued, synthetic or belong to someone else. A range match is not evidence of where a patient lives. Never use a passing result on its own to link records or verify a patient.
+- **Keep tests away from live data and systems.** Use the shared fixture for conformance and documented synthetic identifiers for new examples. Do not copy patient identifiers into tests, bug reports, or logs. Do not use fixture values or generated numbers in queries against live registries.
+- **Test what the fixture cannot cover.** Add native tests for type coercion, malformed input, and how callers handle rejection. If your port will be used in a patient workflow, passing the vectors is only one piece of evidence. The deploying organisation still needs to assess the integration and use its approved identity checks.
 
 ## What is deliberately *not* in the vectors
 
@@ -60,11 +86,7 @@ Knowing what has been left out matters as much as what is in:
 
 ## Licence and attribution
 
-This project is **MIT licensed**, and that covers the test vectors as much as the code. In practice:
-
-- **You may use the vectors freely**, including in a commercial product, and including in a library that competes with this one. You do not need to ask.
-- **Attribution is appreciated but not required.** If you found this useful, a line in your README saying your implementation is checked against the vectors from [ohtf/nhs-number-py](https://github.com/ohtf/nhs-number-py) is genuinely helpful to us - it is how other people find the project, and how we find out our work was worth doing. But it is a courtesy, not a condition. Build the thing.
-- **We would love to know.** Open an issue or a discussion to tell us your implementation exists and we will add it to the list below. If you find a case where our vectors are wrong, or a case we should have covered, that is one of the most valuable contributions you can make - please raise it.
+You can reuse the fixture, including in commercial software, under the [MIT licence](https://github.com/ohtf/nhs-number-py/blob/main/LICENSE). Keep the copyright and permission notices with copies. A README link to the fixture pin and your test results helps users see what your port covers.
 
 ## Libraries in other languages
 
@@ -84,7 +106,7 @@ Maintaining another one? [Tell us](https://github.com/ohtf/nhs-number-py/issues)
 Two documents will save you time:
 
 - [About NHS Numbers](nhs-numbers.md) - the number ranges, and the Modulus 11 check digit algorithm in full
-- [Walkthrough](walkthrough.md) - what the library actually does, with real worked examples
+- [Walkthrough](walkthrough.md) - what the Python library does, with worked examples
 
 And two things that catch people out:
 

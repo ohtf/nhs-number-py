@@ -12,13 +12,15 @@ nav:
   - Introduction:
       - "index.md"
       - About NHS Numbers: "nhs-numbers.md"
-  - Getting Started:
+  - Python:
       - Installation: "installation.md"
       - Walkthrough: "walkthrough.md"
       - Usage: "usage.md"
+  - JavaScript / TypeScript: "javascript.md"
+  - Java: "java.md"
   - Developer Guide:
       - Contributing: "contributing.md"
-      - Other language implementations: "other-languages.md"
+      - Porting and test vectors: "other-languages.md"
       - Cutting a release: "releasing.md"
       - Project Structure: "developing.md"
       - Documentation: "documentation.md"
