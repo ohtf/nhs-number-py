@@ -38,6 +38,21 @@ theme:
   icon:
     logo: material/check-all
   favicon: _assets/_images/done_all.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
   # Atkinson Hyperlegible Next and Mono are self-hosted by the fonts.css in
   # extra_css; false stops the theme loading them from Google Fonts.
   font: false
