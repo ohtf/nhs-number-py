@@ -14,8 +14,10 @@ You can suggest changes directly through PRs.
 
 When developing the documentation site, we recommend the use of a linter such as [markdownlint](https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint) for VSCode to standardise formatting.
 
-To serve the docs locally:
+To serve the docs locally with live reload, install `requirements.txt` in a virtual environment using Python 3.11 or later, then run:
 
 ```bash
-zensical serve
+s/docs
 ```
+
+The shortcut opens the preview in your browser on the first free port from 8000 to 8030. Run `s/docs --no-open` to skip opening the browser, or `s/docs -a localhost:8080` to choose the port yourself.
