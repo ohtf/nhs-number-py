@@ -1,5 +1,7 @@
 # nhs-number
 
+Use the [Python](installation.md), [JavaScript / TypeScript](javascript.md) or [Java](java.md) library to check or standardise NHS-family identifiers. If you are building a library for another language, start with the [porting guide and shared test vectors](other-languages.md).
+
 ```python
 >>> import nhs_number
 
@@ -18,7 +20,7 @@ True
 
   <figcaption>Validation, generation and normalisation of NHS Numbers</figcaption>
 
-A Python package to provide utilities for NHS Numbers, including validity checks, normalisation, and generation.
+The Python reference package also generates numbers for testing.
 
 While validating an NHS Number is straightforward to achieve in code, it seems wasteful for developers to implement their own solutions. Further, many developers are likely unaware of the various rules and nuances of NHS/CHI/H&C Numbers across the UK Nations.
 
