@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Marcus Baw
+# SPDX-License-Identifier: MIT
+# Serve the docs with live reload on the first free port in 8000-8030.
+# Install requirements.txt with Python 3.11+ first. Use --no-open on a headless
+# machine or -a/--dev-addr to choose the address yourself.
+
+set -euo pipefail
+root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+cd "$root"
+
+if [[ -x .venv/bin/zensical ]]; then
+  zensical=.venv/bin/zensical
+elif command -v zensical >/dev/null 2>&1; then
+  zensical=zensical
+else
+  cat >&2 <<'EOF'
+Zensical is not installed. Use Python 3.11 or later to set up the docs:
+
+  python3 -m venv .venv
+  ./.venv/bin/pip install -r requirements.txt
+
+Then run s/docs again.
+EOF
+  exit 1
+fi
+
+port_in_use() {
+  local listeners host
+  if command -v ss >/dev/null 2>&1 && listeners=$(ss -Hltn "sport = :$1" 2>/dev/null); then
+    [[ -n $listeners ]]
+  elif command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
+  else
+    for host in 127.0.0.1 ::1; do
+      if (: </dev/tcp/"$host"/"$1") 2>/dev/null; then
+        return 0
+      fi
+    done
+    return 1
+  fi
+}
+
+args=(serve)
+auto_addr=true
+auto_open=true
+for arg in "$@"; do
+  case "$arg" in
+    --help) exec "$zensical" serve --help ;;
+    --no-open) auto_open=false; continue ;;
+    -o|--open) auto_open=false ;;
+    -a|-a?*|--dev-addr|--dev-addr=*) auto_addr=false ;;
+  esac
+  args+=("$arg")
+done
+
+if "$auto_addr"; then
+  for ((port = 8000; port <= 8030; port++)); do
+    if ! port_in_use "$port"; then
+      echo "Serving docs on http://localhost:$port" >&2
+      args+=(--dev-addr "localhost:$port")
+      break
+    fi
+  done
+  if ((port > 8030)); then
+    echo 'No free docs preview port in 8000-8030. Choose another with s/docs --dev-addr localhost:8031.' >&2
+    exit 1
+  fi
+fi
+
+if "$auto_open"; then
+  args+=(--open)
+fi
+
+exec "$zensical" "${args[@]}"
