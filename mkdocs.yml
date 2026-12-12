@@ -37,9 +37,25 @@ extra:
 # theme and mkdocs additional features
 theme:
   variant: classic
-  icon:
-    logo: material/check-all
-  favicon: _assets/_images/done_all.svg
+  # The NHS Number libraries mark: ten keys in groups of 3, 3 and 4, the
+  # check digit outlined. White on the green header; the circle as favicon.
+  logo: _assets/_images/nhs-number-mark-white.svg
+  favicon: _assets/_images/nhs-number-mark-circle.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
   # Atkinson Hyperlegible Next and Mono are self-hosted by the fonts.css in
   # extra_css; false stops the theme loading them from Google Fonts.
   font: false
