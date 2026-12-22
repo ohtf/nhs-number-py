@@ -2,27 +2,19 @@
 
 Use [`ohtf/nhs-number-java`](https://github.com/ohtf/nhs-number-java) to standardise, validate and classify NHS-family identifiers on Java 17 or later. It is a prototype with no runtime dependencies. It does not generate or disguise numbers.
 
-## Install locally
+## Install from Maven Central
 
-The library is not published to Maven Central. With Maven 3.9 and JDK 17 or later, build and install the `0.1.0-SNAPSHOT` into your local Maven repository:
-
-```sh
-git clone https://github.com/ohtf/nhs-number-java.git
-cd nhs-number-java
-mvn install
-```
-
-Add the dependency to your application's `pom.xml`:
+Version `0.1.0` is an early preview on [Maven Central](https://central.sonatype.com/artifact/org.openhealthtechnology/nhs-number-java/0.1.0). Add the dependency to your application's `pom.xml`:
 
 ```xml
 <dependency>
   <groupId>org.openhealthtechnology</groupId>
   <artifactId>nhs-number-java</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
-If your application does not use Maven, run `mvn package` in the library checkout and add `target/nhs-number-java-0.1.0-SNAPSHOT.jar` to your classpath.
+If you don't use a build tool, download the [library JAR](https://repo.maven.apache.org/maven2/org/openhealthtechnology/nhs-number-java/0.1.0/nhs-number-java-0.1.0.jar) and add it to your classpath.
 
 ## Validate a number
 
@@ -45,10 +37,10 @@ class Example {
 }
 ```
 
-To run the example directly from the library checkout after building the JAR:
+To run the example directly, put `Example.java` and the downloaded JAR in the same directory:
 
 ```sh
-java -cp target/nhs-number-java-0.1.0-SNAPSHOT.jar Example.java
+java -cp nhs-number-java-0.1.0.jar Example.java
 ```
 
 ## API at a glance
