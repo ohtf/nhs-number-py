@@ -21,3 +21,21 @@ s/docs
 ```
 
 The shortcut opens the preview in your browser on the first free port from 8000 to 8030. Run `s/docs --no-open` to skip opening the browser, or `s/docs -a localhost:8080` to choose the port yourself.
+
+## GitHub Pages dependencies
+
+The Pages build installs only Zensical and its dependencies from `requirements-docs.txt`, with exact versions and hashes. To refresh the lock for the Linux Python 3.13 runner, run this from the repository root with [uv](https://docs.astral.sh/uv/):
+
+```bash
+printf '%s\n' zensical |
+  uv pip compile --python-version 3.13 --python-platform x86_64-unknown-linux-gnu \
+    --generate-hashes --only-binary :all: --constraint requirements.txt \
+    --upgrade --output-file requirements-docs.txt -
+```
+
+Review the changes to the lock and build the site in a clean Python 3.13 environment:
+
+```bash
+python -m pip install --require-hashes --only-binary :all: -r requirements-docs.txt
+zensical build --clean
+```
