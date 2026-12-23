@@ -1,0 +1,2 @@
+# Test CI installs this before requirements.txt. The weekly pip Dependabot job updates it.
+pip==26.3.1
