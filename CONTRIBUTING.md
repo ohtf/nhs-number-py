@@ -21,7 +21,7 @@ pip install -r requirements.txt
 
 ## Before you open a pull request
 
-Three things run in CI and will block a merge if they fail, so it is worth running them locally first.
+These checks run in CI and will block a merge if they fail, so it is worth running them locally first.
 
 **1. Tests, with 100% coverage.** The suite must pass and coverage must stay at 100% for both lines and branches:
 
@@ -38,6 +38,8 @@ black .
 ```
 
 **3. The shared test vectors.** `tests/vectors/nhs_number_cases.json` freezes the library's core behaviour (checksum, standardisation, validation, region detection, range boundaries) in a language-agnostic form, so that ports in other languages can be checked against the same contract. Pull request CI requires a vector update when core contract code changes. If a change is only a refactor or Python-specific behaviour, ask a maintainer to apply the `vector-exempt` label and explain the exemption in the pull request.
+
+**4. The docs build.** CI uses the same Python version and hash-locked dependencies as GitHub Pages. See [the docs build instructions](docs/documentation.md#github-pages-dependencies) to check or refresh the lock locally.
 
 Optionally, `tox` will run the suite across the supported Python versions plus the formatting check, if you have those interpreters available:
 
