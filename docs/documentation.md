@@ -24,7 +24,7 @@ The shortcut opens the preview in your browser on the first free port from 8000 
 
 ## GitHub Pages dependencies
 
-The Pages build installs only Zensical and its dependencies from `requirements-docs.txt`, with exact versions and hashes. To refresh the lock for the Linux Python 3.13 runner, run this from the repository root with [uv](https://docs.astral.sh/uv/):
+The Pages build and the required PR checks install Zensical and its dependencies from `requirements-docs.txt`, with exact versions and hashes. If a Dependabot update leaves incompatible pins, regenerate the lock before merging. To refresh it for the Linux Python 3.13 runner, run this from the repository root with [uv](https://docs.astral.sh/uv/):
 
 ```bash
 printf '%s\n' zensical |
